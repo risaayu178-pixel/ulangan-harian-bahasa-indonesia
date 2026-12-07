@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ulangan Harian Bahasa Indonesia Kelas 1</title>
+<style>
+:root{--bg:#fff7e6;--card:#fff;--tx:#2b2b2b;--pri:#ff7a1a;--pri2:#ffe3cc;--ok:#1f9d55;--bad:#d64545;--bd:#f0d9b8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1a16;--card:#2a251f;--tx:#f5efe6;--pri:#ff9640;--pri2:#4a3522;--ok:#4cc380;--bad:#ff7b7b;--bd:#4a4034;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Comic Sans MS","Trebuchet MS",system-ui,sans-serif;font-size:18px;min-height:100vh}
+.wrap{max-width:640px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:2px solid var(--bd);border-radius:20px;padding:20px;margin-bottom:14px}
+h1{font-size:26px;margin:0 0 6px;text-align:center}h2{font-size:22px;margin:0 0 10px}
+.big{font-size:56px;text-align:center}
+input{width:100%;font:inherit;padding:12px;border:2px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);margin:6px 0 12px}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:12px 18px;background:var(--pri);color:#fff;font-weight:bold}
+button.sec{background:var(--pri2);color:var(--tx)}button:disabled{opacity:.4;cursor:not-allowed}
+.full{width:100%}
+.nav{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-bottom:12px}
+.nav button{padding:8px 0;background:var(--pri2);color:var(--tx);font-size:15px}
+.nav button.done{background:var(--ok);color:#fff}.nav button.cur{outline:3px solid var(--pri)}
+.q{font-size:26px;text-align:center;margin:10px 0 16px;line-height:1.4}
+.opt{display:block;width:100%;text-align:center;font-size:28px;margin-bottom:10px;background:var(--card);color:var(--tx);border:3px solid var(--bd)}
+.opt.sel{border-color:var(--pri);background:var(--pri2)}
+.row{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:10px}
+.bar{height:12px;background:var(--pri2);border-radius:8px;overflow:hidden;margin-bottom:12px}.bar i{display:block;height:100%;background:var(--pri)}
+.hidden{display:none!important}
+.rv{border-top:2px dashed var(--bd);padding:10px 0;font-size:16px}.rv.ok b{color:var(--ok)}.rv.no b{color:var(--bad)}
+#alarm{position:fixed;inset:0;background:rgba(200,20,20,.96);color:#fff;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;animation:blink .6s infinite alternate}
+@keyframes blink{to{background:rgba(120,0,0,.96)}}
+.small{font-size:14px;opacity:.8;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="s-start" class="card">
+  <div class="big">📚</div>
+  <h1>Ulangan Harian</h1>
+  <p class="small">Bahasa Indonesia · Kelas 1 · Mari Mengenal Huruf dan Suku Kata</p>
+  <label>Nama:<input id="nama" maxlength="40" placeholder="Tulis namamu" autocomplete="off"></label>
+  <label>Kelas:<input id="kelas" maxlength="10" placeholder="Contoh: 1A" autocomplete="off"></label>
+  <p class="small">Ada 10 soal. Selama ulangan, jangan membuka aplikasi lain ya. Kalau keluar, sirene akan berbunyi! 🚨</p>
+  <button class="full" id="btnStart">Mulai Ulangan 🚀</button>
+</section>
+
+<section id="s-quiz" class="hidden">
+  <div class="card">
+    <div class="small" id="who"></div>
+    <div class="bar"><i id="prog" style="width:0"></i></div>
+    <div class="nav" id="nav"></div>
+    <div class="small" id="num"></div>
+    <div class="q" id="qtext"></div>
+    <div id="opts"></div>
+    <div class="row"><button class="sec" id="btnSay">🔊 Bacakan Soal</button></div>
+  </div>
+  <div class="row">
+    <button class="sec" id="prev">◀ Sebelumnya</button>
+    <button id="next">Berikutnya ▶</button>
+  </div>
+  <button class="full" id="finish" style="margin-top:12px;background:var(--ok)" disabled>Selesai &amp; Lihat Nilai ✅</button>
+  <p class="small" id="hint"></p>
+</section>
+
+<section id="s-res" class="hidden">
+  <div class="card">
+    <div class="big" id="stars"></div>
+    <h1 id="rname"></h1>
+    <div class="big" id="score" style="color:var(--pri)"></div>
+    <p class="small" id="detail"></p>
+    <h2 id="fbTitle"></h2>
+    <p id="fbText"></p>
+    <p class="small" id="viol"></p>
+  </div>
+  <div class="card"><h2>Pembahasan 📝</h2><div id="review"></div></div>
+</section>
+
+</div>
+
+<div id="alarm" class="hidden">
+  <div style="font-size:72px">🚨</div>
+  <h1>PERINGATAN!</h1>
+  <p>Kamu keluar dari ulangan. Ayo kembali dan kerjakan dengan jujur!</p>
+  <button id="back" style="background:#fff;color:#b00">Kembali ke Ulangan</button>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const BANK=[
+ {q:"Huruf kecil dari huruf besar B adalah …",o:["b","d","p"],a:0,e:"Huruf besar B pasangannya huruf kecil b."},
+ {q:"Lengkapi suku kata: ba – … – bu",o:["bi","mi","si"],a:0,e:"Urutannya ba-bi-bu."},
+ {q:"Lengkapi suku kata: ma – mi – …",o:["pu","mu","su"],a:1,e:"Urutannya ma-mi-mu."},
+ {q:"Lengkapi suku kata: … – si – su",o:["pa","ba","sa"],a:2,e:"Urutannya sa-si-su."},
+ {q:"Lengkapi suku kata: pa – pi – …",o:["pu","bu","mu"],a:0,e:"Urutannya pa-pi-pu."},
+ {q:"ba + bi = …",o:["babi","bibi","buba"],a:0,e:"ba digabung bi menjadi babi 🐖."},
+ {q:"sa + pi = …",o:["pasi","sapi","sipa"],a:1,e:"sa digabung pi menjadi sapi 🐄."},
+ {q:"ma + ta = …",o:["tama","mata","amat"],a:1,e:"ma digabung ta menjadi mata 👁️."},
+ {q:"bu + ku = …",o:["kubu","baku","buku"],a:2,e:"bu digabung ku menjadi buku 📖."},
+ {q:"Kalimat “Ani membaca buku.” cocok dengan gambar …",o:["👧📖","👧🥛","👦🍎"],a:0,e:"Ani membaca buku, jadi gambarnya anak dengan buku 📖."}
+];
+let Q=[],ans=[],cur=0,running=false,viol=0,nama="",kelas="",ac=null,siren=null;
+
+function shuffle(a){return a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1])}
+function show(id){["s-start","s-quiz","s-res"].forEach(s=>$(s).classList.toggle("hidden",s!==id))}
+
+$("btnStart").onclick=()=>{
+  nama=$("nama").value.trim();kelas=$("kelas").value.trim();
+  if(!nama||!kelas){alert("Isi nama dan kelas dulu ya!");return}
+  Q=BANK.map(b=>{const t=b.o[b.a];const o=shuffle(b.o);return{q:b.q,o,a:o.indexOf(t),e:b.e}});
+  ans=Array(Q.length).fill(null);cur=0;viol=0;
+  try{ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  const el=document.documentElement;
+  try{(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch(e){}
+  running=true;$("who").textContent=nama+" · Kelas "+kelas;
+  show("s-quiz");render();
+};
+
+function render(){
+  const n=ans.filter(x=>x!==null).length;
+  $("prog").style.width=(n/Q.length*100)+"%";
+  $("nav").innerHTML="";
+  Q.forEach((_,i)=>{const b=document.createElement("button");b.textContent=i+1;
+    b.className=(ans[i]!==null?"done ":"")+(i===cur?"cur":"");b.onclick=()=>{cur=i;render()};$("nav").appendChild(b)});
+  $("num").textContent="Soal "+(cur+1)+" dari "+Q.length;
+  $("qtext").textContent=Q[cur].q;
+  $("opts").innerHTML="";
+  Q[cur].o.forEach((t,i)=>{const b=document.createElement("button");b.className="opt"+(ans[cur]===i?" sel":"");
+    b.textContent=t;b.onclick=()=>{ans[cur]=i;render()};$("opts").appendChild(b)});
+  $("prev").disabled=cur===0;$("next").disabled=cur===Q.length-1;
+  $("finish").disabled=n<Q.length;
+  $("hint").textContent=n<Q.length?"Jawab semua soal dulu supaya nilainya keluar ("+n+"/"+Q.length+").":"Semua soal sudah dijawab. Tekan Selesai!";
+}
+$("prev").onclick=()=>{cur--;render()};
+$("next").onclick=()=>{cur++;render()};
+$("btnSay").onclick=()=>{
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(Q[cur].q.replace(/[–…]/g," ")+". Pilihan: "+Q[cur].o.join(", "));u.lang="id-ID";u.rate=.8;speechSynthesis.speak(u)}catch(e){}
+};
+
+$("finish").onclick=()=>{
+  if(ans.some(x=>x===null))return;
+  running=false;stopSiren();
+  try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
+  const ok=ans.filter((x,i)=>x===Q[i].a).length,sc=ok*10;
+  $("stars").textContent=sc>=90?"⭐⭐⭐":sc>=75?"⭐⭐":sc>=50?"⭐":"💪";
+  $("rname").textContent=nama+" (Kelas "+kelas+")";
+  $("score").textContent=sc;
+  $("detail").textContent="Benar "+ok+" · Salah "+(Q.length-ok)+" · "+(sc>=75?"Tuntas ✅":"Belum tuntas, ayo belajar lagi");
+  let t,f;
+  if(sc===100){t="Luar biasa! 🎉";f="Semua jawabanmu benar. Kamu sudah pandai membaca huruf, suku kata, dan kata. Pertahankan ya, Petualang Cilik!"}
+  else if(sc>=75){t="Hebat! 👏";f="Kamu sudah mengerti hampir semuanya. Lihat pembahasan soal yang masih salah, lalu coba lagi bersama guru atau orang tua."}
+  else if(sc>=50){t="Bagus, terus semangat! 💪";f="Kamu sudah mulai paham. Ayo berlatih membaca suku kata ba-bi-bu, ma-mi-mu, sa-si-su, dan pa-pi-pu bersama orang tua."}
+  else{t="Jangan menyerah! 🌈";f="Tidak apa-apa salah, itu bagian dari belajar. Ayo ulangi huruf dan suku kata pelan-pelan bersama guru, nanti pasti bisa."}
+  $("fbTitle").textContent=t;$("fbText").textContent=f;
+  $("viol").textContent=viol?"Catatan guru: keluar dari aplikasi "+viol+" kali saat ulangan.":"Kamu mengerjakan dengan tertib. Terima kasih! 🌟";
+  $("review").innerHTML=Q.map((q,i)=>{const r=ans[i]===q.a;
+    return `<div class="rv ${r?"ok":"no"}"><b>${r?"✔":"✘"} Soal ${i+1}:</b> ${q.q}<br>Jawabanmu: ${q.o[ans[i]]}${r?"":" · Jawaban benar: "+q.o[q.a]}<br><i>${q.e}</i></div>`}).join("");
+  show("s-res");window.scrollTo(0,0);
+};
+
+/* Sirene */
+function startSiren(){
+  if(!ac||siren)return;
+  try{ac.resume();
+    const o=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain(),g=ac.createGain();
+    o.type="square";o.frequency.value=850;l.frequency.value=1.2;lg.gain.value=350;g.gain.value=.5;
+    l.connect(lg);lg.connect(o.frequency);o.connect(g);g.connect(ac.destination);o.start();l.start();
+    siren=[o,l]}catch(e){}
+}
+function stopSiren(){if(siren){siren.forEach(n=>{try{n.stop()}catch(e){}});siren=null}$("alarm").classList.add("hidden")}
+function violation(){
+  if(!running||!$("alarm").classList.contains("hidden"))return;
+  viol++;$("alarm").classList.remove("hidden");startSiren();
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)violation()});
+window.addEventListener("blur",()=>violation());
+document.addEventListener("fullscreenchange",()=>{if(running&&!document.fullscreenElement)violation()});
+$("back").onclick=()=>{
+  stopSiren();
+  try{document.documentElement.requestFullscreen()}catch(e){}
+};
+window.addEventListener("beforeunload",e=>{if(running){e.preventDefault();e.returnValue=""}});
+document.addEventListener("contextmenu",e=>{if(running)e.preventDefault()});
+</script>
+</body>
+</html>
